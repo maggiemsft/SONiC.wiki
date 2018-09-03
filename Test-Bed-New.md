@@ -164,7 +164,7 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
    >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
 
 - VMs
-  We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
+We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
   file or files starting with `vms_*` are inventory files to record all eos vms information
    ```
    [eos:children]
