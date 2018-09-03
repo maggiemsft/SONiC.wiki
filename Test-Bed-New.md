@@ -161,20 +161,18 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
    acs-devrepo.corp.microsoft.com
    acs-repo.corp.microsoft.com
   ```
-- Update server management IP 
-  - Update testbed server credentials 
-  - Update server network configuration for VM and PTF management interface in [```ansible/host_vars/STR-ACS-SERV-01.yml```](../host_vars/STR-ACS-SERV-01.yml).
-    - ```external_iface```: server trunk port name (connected to the fanout switch)
-    - ```mgmt_gw```: ip of gateway for VM mgmt interfaces
-    - ```mgmt_prefixlen```: prefixlen for management interfaces
-  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
+   >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
 
-- VM
-   We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
+- VMs
+  We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
+  file or files starting with `vms_*` are inventory files to record all eos vms information
    ```
    [eos:children]
     vms_1
     vms_2
+
+   [eos: vars]
+     vars=ansible/vars/creds
 
    [vms_1]
     VM0100 ansible_host=172.16.200.32
@@ -183,12 +181,12 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
     VM0103 ansible_host=172.16.200.35
    ```
  
-  - Download vEOS image from [arista](https://www.arista.com/en/support/software-download).
-  - Copy below image files to ```~/veos-vm/images``` on your testbed server.
-     - ```Aboot-veos-serial-8.0.0.iso```
-     - ```vEOS-lab-4.15.9M.vmdk```
-  - Update VM IP addresses [```ansible/veos```](../voes) inventory file. These IP addresses should be in the management subnet defined above.
-  - Update VM credentials in [```ansible/group_vars/eos/creds.yml```](../group_vars/eos/creds.yml).
+    - Download vEOS image from [arista](https://www.arista.com/en/support/software-download).
+    - Copy below image files to ```~/veos-vm/images``` on your testbed server.
+       - ```Aboot-veos-serial-8.0.0.iso```
+       - ```vEOS-lab-4.15.9M.vmdk```
+    - Update VM IP addresses [```ansible/veos```](../voes) inventory file. These IP addresses should be in the management subnet defined above.
+    - Update VM credentials in [```ansible/group_vars/eos/creds.yml```](../group_vars/eos/creds.yml).
 
 - fanout switches
   ```
@@ -197,19 +195,46 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
     fanout_sonic
    
   [fanout_eos:children]
-    Arista64_40
-    Airsta32_100
-    Arista64_100
+    Arista64_40  hwsku:
+    Airsta32_100  hwsku:
+    Arista64_100  hwsku: 
 
   [fanout_sonic]
     str-7060cx-09
   
     str-7260-01       ansible_host=10.3.255.76
     str-7260-02       ansible_host=10.3.255.105
+
   [fanout: vars]
+     vars=ansible/group_vars/secrets.json
+   
   ```
-## secret management
+
+- SONiC Device Under Test
+  Dependency: There are some assumptions that all hwskus referred here are defined in correct format in sonic-buildimage.
+  if not, consider to put a temp port_config.ini file in sonic_mgmt  
+  ```
+  [sonic:children]
+    sonic_dell
+    sonic_arista
+    sonic_nexus
+    sonic_celestica
+    sonic_eval
   
+  [sonic_dell]  
+    sonic_s6000_on_1 ansible_host=10.3.255.20 hwsku=force10-s6000 
+    
+  [sonic_arista]
+    sonic_arista_sku1 ansible_host=10.3.253.21 hwsku=arista-7060sku-1
+    sonic_arista_sku2 ansible_host=10.3.253.21 hwsku=arista-7060sku-2
+
+  [sonic_arista_sku1:vars]
+    port_ini: ansible/vars/sonic/???
+
+'''
+  
+## secret management
+    put all secrets in one file under ansible/group_vars/all/secrets  
 
 ## Setup VMs in the server
 
