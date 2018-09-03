@@ -164,6 +164,7 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
    >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
 
 - VMs
+
 We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
   file or files starting with `vms_*` are inventory files to record all eos vms information
    ```
@@ -211,6 +212,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
   ```
 
 - SONiC Device Under Test
+
   Dependency: There are some assumptions that all hwskus referred here are defined in correct format in sonic-buildimage.
   if not, consider to put a temp port_config.ini file in sonic_mgmt  
   ```
@@ -230,8 +232,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 
   [sonic_arista_sku1:vars]
     port_ini: ansible/vars/sonic/???
-
-'''
+  ```
   
 ## secret management
     put all secrets in one file under ansible/group_vars/all/secrets  
