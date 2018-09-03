@@ -88,28 +88,69 @@ sonic_duts:
   sonic_dut2:
     eth1:
 
-rootfanout:
-  eth1:
-    peer_device: server1
-    peer_port: p4p1
-    port_phy_spped: 
-  eth2: 
+  rootfanout:
+    eth1:
+      peer_device: server_1
+      peer_port: p4p1
+      port_phy_spped: 40
+    eth2:
+      peer_device: fanout_leaf_1
+      peer_port: Eth64/1
+      peer_phy_speed: 100
 ```
 * root fanout
-   * connect server testport to rootfanout switch
-   * write down 
+   * All root fanout ports are vlan trunk ports
+   * connect all server interface for test to root fanout switch
+   * write down each connections in above mentioned ansible/testbed_inv/physical_connection.yaml file  
 
 * leaf fanout
-
+   * Each leaf fanout port has one uplink port connect to root fanout and rest of ports connecting to SONic DUT
+   * Connect uplink interface to root fanout switch vlan trunk  
+   * connect SONiC DUT interfaces to leaf fanout switch with vlan access port
+   * write down each connections in above mentioned ansible/testbed_inv/physical_connection.yaml file
 
 ## Prepare testbed configurations
 
 Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
 Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
+Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroied, you may checkout to your test server and mount the checked out repo into your docker. 
 
+- all testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/vars/secrets.json
+
+  following inventory items will be in inventory folder
+    * Static information inventory 
+        * servers
+        * vms
+        * sonic duts
+        * fanout swtiches
+        * testbed (create a testbed role?, inventory centralized)
+          your testbed topology description which currently in vars
+          when run testbed related tasks, load these files first
+    *Dynamic inventory
+        * testbed actual interface mapping after port breakout
+        * testbed topology connections
+    
 - Server
-  - Update server management IP in [```ansible/veos```](../veos).
-  - Update testbed server credentials in [```ansible/group_vars/vm_host/creds.yml```](../group_vars/vm_host/creds.yml).
+  ```
+  [servers:children]
+     server_1
+     server_2
+
+  [servers: vars]
+
+  [server_1:children]
+     vm_host_1
+     vms_1
+  
+  [server_1: vars]
+    mgmt_bridge: br1
+    mgmt_prefixlen: 17 
+    mgmt_gw: 10.64.246.1
+    vm_mgmt_gw: 172.16.128.1
+    external_iface: p4p1
+  ```
+- Update server management IP 
+  - Update testbed server credentials 
   - Update server network configuration for VM and PTF management interface in [```ansible/host_vars/STR-ACS-SERV-01.yml```](../host_vars/STR-ACS-SERV-01.yml).
     - ```external_iface```: server trunk port name (connected to the fanout switch)
     - ```mgmt_gw```: ip of gateway for VM mgmt interfaces
