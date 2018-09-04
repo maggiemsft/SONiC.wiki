@@ -318,11 +318,13 @@ Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 1. can query what's current deployed topology
 2. can query if vms of specific topology are connected
 3. can add or remove topology 
-4. cab connect or disconnect vm
+4. can connect or disconnect vm
 5. can destroy individual vm and recreate it( if there is topology being deployed and vm is connected status, reconnect vm) 
 
 to achieve this:
+
 server file or database table:
+```
 testbed:
   topology_1:
      dut: sonic_dut_1
@@ -340,11 +342,7 @@ testbed:
      vms: [vm0200, vm0201, vm0202, vm0203, ... vm0231]
      topology_deployed: True | false
      vms_connected: True | False
-    
-  
-  
-
-
+```    
 
 - Update ```testbed.csv``` with your data. At least update PTF mgmt interface settings
 - To deploy PTF topology run: ```./testbed-cli.sh add-topo ptf1-m ~/.password```
