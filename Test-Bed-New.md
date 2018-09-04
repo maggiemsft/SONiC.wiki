@@ -73,7 +73,7 @@ cd ~/sonic-mgmt
 From now on, all steps are running inside the *sonic-mgmt* docker.
 
 
-## Prepare Testbed connections 
+## Prepare Testbed Physical connections 
 
 all physical connections are recorded in a yaml format file under ansible/testbed_inv/physical_connection.yaml, this file is the central place of recording all physical connections within who testbed 
 ```
@@ -237,8 +237,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 ## secret management
     put all secrets in one file under ansible/group_vars/all/secrets  
 
-## Setup VMs in the server
-
+## Bring up all VMs for individual server
 ```
 ./testbed-cli.sh start-vms server_1 password.txt
 ```
@@ -246,6 +245,55 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 
 Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
+## Define Testbed actual connections with correct HwSku (dynamic and can change)
+
+  ```
+  [sonic_dut_in_topology]
+    sonic_dut_1
+    sonic_dut_2
+  ```
+  Based on sonic_dut_in_topology, create actual connections file: ansible/files/testbed_connection.yml
+  How to trigger? anything change in this file, trigger Jenkins task?
+
+  Check in testbed_connection.yaml
+
+  
+```
+  Leaf_fanout:
+   sonic_dut_1:
+    eth1: 
+      peer_device: sonic_dut_1
+      peer_port: eth23
+      port_phy_speed: 
+      vlan_mode:
+      vlan_id: 
+   eth2:
+      ... 
+   eth64: 
+      peer_device: root_fanout
+      peer_port: eth7
+      port_phy_speed: 
+      vlan_mode:
+      vlan_id: 
+
+
+  leaf_fanout_2:
+    eth1: ...
+
+  rootfanout:
+    eth1:
+      peer_device: server_1
+      peer_port: p4p1
+      port_phy_spped: 40
+      vlan_mode: trunk
+      vlan_id: 
+    eth2:
+      peer_device: fanout_leaf_1
+      peer_port: Eth64/1
+      peer_phy_speed: 100
+      vlan_mode: trunk
+      vlan_id: 100-132,247-256
+ ```
 ## Deploy fanout switch Vlan 
  
 You need to specify all lab physical connections before running fanout deployment and some of the tests.  
@@ -256,6 +304,9 @@ We are using Arista switches as fanout switch in our lab. So, the playbook under
  
 TODO: Improve testbed rootfanout switch configuration method; along we are changing the inventory file format, some of the early fanout definition files has duplicated fields with inventory file, should adopt new inventory file and improve the lab graph 
 
+## Define testbed VM and topology connection
+all information are in testbed.csv , need saved in server side to share
+ 
 ## Deploy topology
 
 - Update ```testbed.csv``` with your data. At least update PTF mgmt interface settings
