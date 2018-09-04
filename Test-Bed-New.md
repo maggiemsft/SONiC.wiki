@@ -321,6 +321,28 @@ Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 4. cab connect or disconnect vm
 5. can destroy individual vm and recreate it( if there is topology being deployed and vm is connected status, reconnect vm) 
 
+to achieve this:
+server file or database table:
+testbed:
+  topology_1:
+     dut: sonic_dut_1
+     ptf_docker: 10.3.255.12/24
+     topology_type: t0
+     vm_base: vm0100
+     vms: [vm0100, vm0101, vm0102, vm0103]
+     topology_deployed: True | false
+     vms_connected: True | False
+   topology_2:
+     dut: sonic_dut_2
+     ptf_docker: 10.3.255.13/24
+     topology_type: t1
+     vm_base: vm0200
+     vms: [vm0200, vm0201, vm0202, vm0203, ... vm0231]
+     topology_deployed: True | false
+     vms_connected: True | False
+    
+  
+  
 
 
 
