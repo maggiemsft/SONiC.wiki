@@ -75,9 +75,10 @@ From now on, all steps are running inside the *sonic-mgmt* docker.
 
 ## Prepare Testbed Physical connections 
 
-all physical connections are recorded in a yaml format file under ansible/testbed_inv/physical_connection.yaml, this file is the central place of recording all physical connections within who testbed 
+all physical connections are recorded in a yaml format file under ansible/testbed_inv/physical_connection.yaml, this file is the central place of recording all physical connections within whole testbed. 
 ```
-sonic_duts:
+physical_connections:
+ sonic_duts:
   sonic_dut_1:
    eth1: 
     peer_device: leaffanout_1
@@ -100,8 +101,8 @@ sonic_duts:
 ```
 * root fanout
    * All root fanout ports are vlan trunk ports
-   * connect all server interface for test to root fanout switch
-   * write down each connections in above mentioned ansible/testbed_inv/physical_connection.yaml file  
+   * connect all servers' interface for test to root fanout switch
+   * write down each connection in above mentioned ansible/testbed_inv/cable_connection.yaml file  
 
 * leaf fanout
    * Each leaf fanout port has one uplink port connect to root fanout and rest of ports connecting to SONic DUT
@@ -115,14 +116,15 @@ Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-lo
 Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
 Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroied, you may checkout to your test server and mount the checked out repo into your docker. 
 
-- all testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/vars/secrets.json
+- all testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/group_vars/all/secrets.json
 
-  following inventory items will be in inventory folder
+  following inventory items are in inventory folder
     * Static information inventory 
         * servers
         * vms
         * sonic duts
         * fanout swtiches
+        * physical_connections
         * testbed (create a testbed role?, under inventory is more centralized)
           your testbed topology description file where they are currently in vars
           when run testbed related tasks, load these files first
@@ -201,8 +203,10 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
     Arista64_100  hwsku: 
 
   [fanout_sonic]
-    str-7060cx-09
-  
+    str-7060cx-09 ansible_host=10.3.255.30 hwsku=
+    str-7260cx3-01 ansible_host= hwsku=
+
+  [Arista64_40] 
     str-7260-01       ansible_host=10.3.255.76
     str-7260-02       ansible_host=10.3.255.105
 
@@ -216,7 +220,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
   Dependency: There are some assumptions that all hwskus referred here are defined in correct format in sonic-buildimage.
   if not, consider to put a temp port_config.ini file in sonic_mgmt  
   ```
-  [sonic:children]
+  [sonic_devices:children]
     sonic_dell
     sonic_arista
     sonic_nexus
@@ -227,11 +231,19 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
     sonic_s6000_on_1 ansible_host=10.3.255.20 hwsku=force10-s6000 
     
   [sonic_arista]
-    sonic_arista_sku1 ansible_host=10.3.253.21 hwsku=arista-7060sku-1
-    sonic_arista_sku2 ansible_host=10.3.253.21 hwsku=arista-7060sku-2
+    sonic_arista_sku1 ansible_host=10.3.253.21 hwsku=arista-7060sku-1 
+    sonic_arista_sku2 ansible_host=10.3.253.21 hwsku=arista-7060sku-2 base_deivce=sonic_arista_sku1
 
   [sonic_arista_sku1:vars]
     port_ini: ansible/vars/sonic/???
+  ```
+
+
+- Testlab meta data (was in group_vars/str/str.yml)
+  ```
+  ntp_server:
+  snmp_location:
+  ...
   ```
   
 ## secret management
@@ -246,18 +258,16 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
 ## Define Testbed actual connections with correct HwSku (dynamic and can change)
-
   ```
   [sonic_dut_in_topology]
     sonic_dut_1
     sonic_dut_2
   ```
   Based on sonic_dut_in_topology, create actual connections file: ansible/files/testbed_connection.yml
+  question need answer: how to count sonic_dut on fanout side?
   How to trigger? anything change in this file, trigger Jenkins task?
 
-  Check in testbed_connection.yaml
-
-  
+  Check in testbed_connection.yaml to server. 
 ```
   Leaf_fanout:
    sonic_dut_1:
@@ -294,20 +304,25 @@ Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
       vlan_mode: trunk
       vlan_id: 100-132,247-256
  ```
-## Deploy fanout switch Vlan 
- 
-You need to specify all lab physical connections before running fanout deployment and some of the tests.  
- 
-Please follow [Configuration](README.testbed.Config.md) 'Testbed Physical Topology' section to prepare your lab connection graph file.  
+## Deploy fanout switch and Vlan 
 
-We are using Arista switches as fanout switch in our lab. So, the playbook under roles/fanout is for deploy fanout(leaf) switch Vlans configuration of Arista only. If you are using other type of fanout switches, you may manually configure Vlan configurations in switch or you have a good way to deploy regular Layer2 switch configuration in lab would also work. Our fanout switch deploy using Arista switch eosadmin shell login. If you do have an Arista switch as fanout and you want to run the fanout/tasks/main.yml to deploy the switch, please scp the roles/fanout/template/rc.eos file to Arista switch flash, and make sure that you can use your fanout_admin_user/fanout_admin_password to login to shell.  
- 
-TODO: Improve testbed rootfanout switch configuration method; along we are changing the inventory file format, some of the early fanout definition files has duplicated fields with inventory file, should adopt new inventory file and improve the lab graph 
+1. initial deploy all fanout switches 
+2. when adding new dut or change connections, on demand deploy fanout switches need change 
+
 
 ## Define testbed VM and topology connection
-all information are in testbed.csv , need saved in server side to share
+1. all information currently are in testbed.csv , need saved in server side to share
+2. have a remote server to save current deployed topology and can display current connected topology
  
 ## Deploy topology
+1. can query what's current deployed topology
+2. can query if vms of specific topology are connected
+3. can add or remove topology 
+4. cab connect or disconnect vm
+5. can destroy individual vm and recreate it( if there is topology being deployed and vm is connected status, reconnect vm) 
+
+
+
 
 - Update ```testbed.csv``` with your data. At least update PTF mgmt interface settings
 - To deploy PTF topology run: ```./testbed-cli.sh add-topo ptf1-m ~/.password```
