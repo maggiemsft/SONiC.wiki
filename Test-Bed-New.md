@@ -1,4 +1,4 @@
-# Testbed Setup
+Testbed Setup
 
 This document describes the steps to setup the testbed and deploy a topology.
 
@@ -258,16 +258,40 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
 ## Define Testbed actual connections with correct HwSku (dynamic and can change)
+ following [sonic_dut_in_topology] and [vlans] define SONiC DUTs that going to deploy with testbed topologies.
+  
   ```
   [sonic_dut_in_topology]
     sonic_dut_1
     sonic_dut_2
-  ```
-  Based on sonic_dut_in_topology, create actual connections file: ansible/files/testbed_connection.yml
-  question need answer: how to count sonic_dut on fanout side?
-  How to trigger? anything change in this file, trigger Jenkins task?
 
+  [vlans:children]
+    Vlan32
+    Vlan64
+    Vlan128
+
+  [vlan32] (total 59)
+    100: str-s6000-01 
+    132: str-s6000-02
+    164: str-s6000-03
+    …
+  [vlan64] (total 15)
+   2000: str-s6100-01 
+   2064: str-S6100-02
+   2128: Str-n92304-03
+   ...
+[vlan128] (total 10)
+   3000: str-7260csx-1
+   3128: str-7260cx3-2
+   ```
+Based on sonic_dut_in_topology and vlan assignment, create actual connections file: 
+```ansible/files/testbed_connection.yml```
+
+  question need answer: count interface_name on fanout side?
+  How to trigger? anything change in this file, trigger Jenkins task?
+  phase-1: manually run update file like create_graph before? 
   Check in testbed_connection.yaml to server. 
+
 ```
   Leaf_fanout:
    sonic_dut_1:
