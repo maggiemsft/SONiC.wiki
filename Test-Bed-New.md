@@ -110,13 +110,39 @@ physical_connections:
    * connect SONiC DUT interfaces to leaf fanout switch with vlan access port
    * write down each connections in above mentioned ansible/testbed_inv/physical_connection.yaml file
 
+## Prepare lab basic service servers
+These are basic network lab service servers that for SONiC testbed environment to work properly. 
+- NTP Server 
+  you better have a lab NTP server for testing NTP. 
+  if you don't have a lab NTP server, you may consider using some public NTP servers for time sync.
+  ```
+  0.pool.ntp.org
+  1.pool.ntp.org
+  2.pool.ntp.org
+  ```
+- DHCP Server (optional)
+SONiC test does not require a DHCP server to be present in testbed. However, if you want the DUT or other devices in your lab to be able to obtain IP addresses up boot up on management interface, you may consider to use a DHCP server.
+
+When SONiC device initiated from onie-boot, you may consider configure your DHCP server to automatically assign management IP address and load a correct SONiC image upon boot up.
+In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
+
+- HTTP Server
+SONiC ONIE boot is using a HTTP server to store all available images for installation.
+
+So, to correctly setup and configure a HTTP server is the first step to load SONiC image. 
+
+More onie-installer related configuration, please follow [ONIE](https://opencomputeproject.github.io/onie/user-guide/index.html#user-guide)
+ 
+- Syslog Server (optional)
+SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
+
 ## Prepare testbed configurations
 
 Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
 Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
 Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroied, you may checkout to your test server and mount the checked out repo into your docker. 
 
-- all testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/group_vars/all/secrets.json
+All testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/group_vars/all/secrets.json
 
   following inventory items are in inventory folder
     * Static information inventory 
@@ -133,8 +159,9 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
         * testbed topology connections
         * ptf docker inventory after topology connections
     
-- Servers
-  Inventory file `servers` is the central place for all server information within testbed.
+- **Servers**
+
+  Inventory file `servers` is the central place for all servers that host ptf dockers and VMs(EOS) information within testbed.
   ```
   [servers:children]
      server_1
@@ -165,7 +192,7 @@ Or to avoid lose your sonic-mgmt repo patch for your own environment when docker
   ```
    >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
 
-- VMs
+- **VMs**
 
 We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
   file or files starting with `vms_*` are inventory files to record all eos vms information
@@ -191,7 +218,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
     - Update VM IP addresses [```ansible/veos```](../voes) inventory file. These IP addresses should be in the management subnet defined above.
     - Update VM credentials in [```ansible/group_vars/eos/creds.yml```](../group_vars/eos/creds.yml).
 
-- fanout switches
+- **fanout switches**
   ```
   [fanout:children]
     fanout_eos
@@ -215,7 +242,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
    
   ```
 
-- SONiC Device Under Test
+- **SONiC Device Under Test**
 
   Dependency: There are some assumptions that all hwskus referred here are defined in correct format in sonic-buildimage.
   if not, consider to put a temp port_config.ini file in sonic_mgmt  
@@ -239,10 +266,21 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
   ```
 
 
-- Testlab meta data (was in group_vars/str/str.yml)
+- **Testlab environmental data** (was in group_vars/lab/lab.yml)
+
+  SONiC switch will integrate these configurations into configuration ```minigraph.xml``` at the time of trying to generating configuration file minigraph.xml based on testbed selection, so the SONiC DUT will know where these testing resources are. 
+
+  If later we skip minigraph.xml and use config_db.json only, then these  need to be in ```config_db.json```
+
+  **IMPORTANT: Here DHCP servers are faked DHCP servers in your testbed, please don't put your real DHCP servers here**
   ```
   ntp_server:
+  syslog_servers:
+  dns_servers:
   snmp_location:
+  forced_mgmt_routes:
+  tacacs_servers:
+  dhcp_servers: ['192.0.0.1', …...] 
   ...
   ```
   
