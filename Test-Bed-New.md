@@ -113,7 +113,9 @@ physical_connections:
 ## Prepare lab basic service servers
 These are basic network lab service servers that for SONiC testbed environment to work properly. 
 - NTP Server 
+
   you better have a lab NTP server for testing NTP. 
+
   if you don't have a lab NTP server, you may consider using some public NTP servers for time sync.
   ```
   0.pool.ntp.org
@@ -121,20 +123,23 @@ These are basic network lab service servers that for SONiC testbed environment t
   2.pool.ntp.org
   ```
 - DHCP Server (optional)
-SONiC test does not require a DHCP server to be present in testbed. However, if you want the DUT or other devices in your lab to be able to obtain IP addresses up boot up on management interface, you may consider to use a DHCP server.
 
-When SONiC device initiated from onie-boot, you may consider configure your DHCP server to automatically assign management IP address and load a correct SONiC image upon boot up.
-In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
+  SONiC test does not require a DHCP server to be present in testbed. However, if you want the DUT or other devices in your lab to be able to obtain IP addresses up boot up on management interface, you may consider to use a DHCP server.
+
+  When SONiC device initiated from onie-boot, you may consider configure your DHCP server to automatically assign management IP address and load a correct SONiC image upon boot up.
+
+  In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
 
 - HTTP Server
-SONiC ONIE boot is using a HTTP server to store all available images for installation.
+  SONiC ONIE boot is using a HTTP server to store all available images for installation.
 
-So, to correctly setup and configure a HTTP server is the first step to load SONiC image. 
+  So, to correctly setup and configure a HTTP server is the first step to load SONiC image. 
 
-More onie-installer related configuration, please follow [ONIE](https://opencomputeproject.github.io/onie/user-guide/index.html#user-guide)
+  More onie-installer related configuration, please follow [ONIE](https://opencomputeproject.github.io/onie/user-guide/index.html#user-guide)
  
 - Syslog Server (optional)
-SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
+
+  SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
 
 ## Prepare testbed configurations
 
@@ -194,8 +199,9 @@ All testbed related inventory information will be put under an inventory folder:
 
 - **VMs**
 
-We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
-  file or files starting with `vms_*` are inventory files to record all eos vms information
+  We are using EOS VMs as neighbor routers to create a testing topology for testing SONiC DUT. EOS images are downloaded directly from public available images from Arista support site.  
+
+  File or files starting with `vms_*` are inventory files to record all eos vms information
    ```
    [eos:children]
     vms_1
@@ -264,7 +270,7 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
   [sonic_arista_sku1:vars]
     port_ini: ansible/vars/sonic/???
   ```
-
+  Question: We should allow static or temp port_ini.json file here to override default? only when we cannot find portini file here, then try to find default location? 
 
 - **Testlab environmental data** (was in group_vars/lab/lab.yml)
 
@@ -293,10 +299,10 @@ We are using EOS VMs as neighbor routers to create a testing topology for testin
 ```
   - please note: Here "password.txt" is the ansible vault password file name/path. Ansible allows user use ansible vault to encrypt password files. By default, this shell script require a password file. If you are not using ansible vault, just create an empty file and pass the filename to the command line. The file name and location is created and maintained by user. 
 
-Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
+  Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
 ## Define Testbed actual connections with correct HwSku (dynamic and can change)
- following [sonic_dut_in_topology] and [vlans] define SONiC DUTs that going to deploy with testbed topologies.
+   Following [sonic_dut_in_topology] and [vlans] define SONiC DUTs that going to deploy with testbed topologies.
   
   ```
   [sonic_dut_in_topology]
@@ -322,15 +328,17 @@ Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
    3000: str-7260csx-1
    3128: str-7260cx3-2
    ```
-Based on sonic_dut_in_topology and vlan assignment, create actual connections file: 
-```ansible/files/testbed_connection.yml```
+  Based on sonic_dut_in_topology and vlan assignment, create actual connections file: 
+  ```
+  ansible/files/testbed_connection.yml
+  ```
 
   question need answer: count interface_name on fanout side?
   How to trigger? anything change in this file, trigger Jenkins task?
   phase-1: manually run update file like create_graph before? 
   Check in testbed_connection.yaml to server. 
 
-```
+  ```
   Leaf_fanout:
    sonic_dut_1:
     eth1: 
