@@ -2,6 +2,6 @@
     
 - [[Overview]]
 - [[Virtual Test Topology]]
-- [Configuration]]
+- [[Configuration]]
 - [[Command Line]]
 - [[FAQ]]
