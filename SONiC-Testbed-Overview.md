@@ -17,7 +17,7 @@ We are trying to build SONiC testbed as a standard, flexible, expandable and eas
 
 ## Understand SONiC testbed basic principles
 
-Above figure is an illustration of SONiC testbed for ONE SONiC DUT.
+Above figure is an illustration of SONiC testbed for ONE SONiC DUT, following are some very basic principles, more detailed testbed configuration and setup steps are in later portion of this document.
  
 - Each testbed has one fanout switch for distribution of server virtual network topologies. Root fanout switch connects leaf fanout switches and testbed servers. Each root fanout ports is a 802.1Q trunk port.
 
@@ -29,19 +29,18 @@ Above figure is an illustration of SONiC testbed for ONE SONiC DUT.
 
 - Test Server is a high performance server with large disk space and lots of memory. With the testbed topology scripts/playbook, it can create lots of VMs and ptf dockers to form multiple virtual networks to run SONiC test cases.
 
-- Lab management network: You could have one flat lab management network or you may have different network subnets in your lab SONiC testbed, the principle is you have to have a every components (VMs, ptf dockers, SONiC DUTs, Test servers, supporting servers) reachable in whole testbed environment.
+- Lab network: Depends on your lab management, you could have a regular lab management network, SONiC testbed management network and SONiC test network. You could have them in one flat lab management network or you may have different network segment in your lab. The principle is you have to have every components (VMs, ptf dockers, SONiC DUTs, Test servers, supporting servers) reachable to each other in whole testbed environment.
 
 -  SONiC testbed and test cases are built based on Ansible playbook and some scripts.  To run testbed deployment and test cases, you will need a SONiC management docker ```sonic-mgmt``` as a prebuilt integrated execution environment to avoid utility and library versions incompatibility. 
 
 - There are some supporting servers need to be in the lab testing infrastructure for the whole testbed function and running test cases properly. These servers can be served from one server or from different servers depend on your  lab management.
 
-  - DHCP Server: at boot time, SONiC switch is using ONIE for the image installation from the bare metal switch. If you don’t have DHCP server to serve the IP address assignment, then SONiC management interface won’t be reachable from network and cannot install images through Network boot.
-Some of the SONiC installer test also depends on this feature to have ONIE reachable for image installation. 
+  - DHCP Server: For a SONiC switch initial boot time, it is using ONIE for the image installation from the bare metal switch. DHCP server is used to assign IP address for SONiC management interface at boot time, then SONiC management interface would be reachable from network and can install image through Network boot. 
+Some of SONiC installer test steps also depends on this feature to test ONIE image installation. Without this DHCP server, test will fail.  
  
-  - HTTP Server: SONiC ONIE image install only support image link from HTTP protocol. This HTTP server is served as image repository for ONIE install. 
-Without HTPP Server, you cannot successfully install some image through Network. 
+  - HTTP Server: SONiC ONIE image installation support image URL from HTTP protocol. This HTTP server is served as image repository for ONIE image installation. Without HTPP Server, you cannot successfully install image through Network. 
 
-  - Docker Registry server: All our virtual network topology are build based on containerized docker image. You may consider to have a local docker registry  server to serve all your docker image requirement. We also hosted a docker registry server in Azure for just download our built docker image from repo github.com/azure/sonic-buildimage. 
+  - Docker Registry server: All our virtual network topology are build based on containerized docker image. You may consider to have a local docker registry  server to serve all your docker image requirement. We also hosted a docker registry server in Azure for download our built docker image from repo github.com/azure/sonic-buildimage. 
 
-  - Syslog server: This is not required, but better have a syslog server in lab could have a history of all SONiC DUT’s syslog to track back later. 	
+  - Syslog server: This is not required, but better have a syslog server in lab could have a history of all SONiC DUT’s syslog to trace back later. 	
 
