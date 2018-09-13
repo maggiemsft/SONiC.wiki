@@ -2,17 +2,27 @@ We are trying to build SONiC testbed as a standard, flexible, expandable and eas
 
 ## SONiC testbed required hardware components:
 * High performance servers to set up VMs and dockers to deploy virtual network topologies for test SONiC OS image
+  This is what we are using, not mandatory: 
+  - Dell R730; 2 CPUs each has 18 cores; 192-256G memory; hard disk:2X500G
+  - NIC: Mellanox MT27700 Family CX4 100G or 40G matching your testbed speed
+
 * Layer2 switches which running SONiC OS images to have a testbed connections which are dynamically configurable
   * root fanout
-  * leaf fanout
+  * leaf fanouts
+
 * SONiC Device Under Test (DUT): hardware switches which are running SONiC OS.
+
 * Lab supporting infrastructure for testbed, like HTTP Server, DHCP Server, Syslog Server, Docker registry server, management switches…
 
+
+***
 
 
 
 ![](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/sonic-tb.jpg)
 
+
+***
 
 
 ## Understand SONiC testbed basic principles
