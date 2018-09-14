@@ -159,9 +159,9 @@ These are basic network lab service servers that for SONiC testbed environment t
   
   Sample configuration from our server in ```site-enabled/default.conf```: 
   ```
- ServerAdmin webmaster@localhost
- DocumentRoot /data/www
- <Directory />
+  ServerAdmin webmaster@localhost
+  DocumentRoot /data/www
+    <Directory />
                 Options FollowSymLinks
                 AllowOverride None
     </Directory>
