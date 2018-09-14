@@ -89,7 +89,7 @@ physical_connections:
          peer_port: Eth64/1
          peer_phy_speed: 100
 ```
-**_For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to _** 
+_For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to_
 
 ## Prepare lab basic service servers
 These are basic network lab service servers that for SONiC testbed environment to work properly. 
@@ -106,9 +106,26 @@ These are basic network lab service servers that for SONiC testbed environment t
 - DHCP Server 
   In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
 
-  Sample configuration: 
+  There are 2 major parts to make your DHCP server work for SONiC testbed:
+  - dnsmasq.conf  : to configure your onie boot location 
+  - dnsmasq.d/lab : to save your lab DHCP address assignment and boot tag options
 
+  Sample configuration: ```dnsmasq.conf```
+  ```
+  #
+  # Lab
+  #
+  dhcp-option=tag:msn2700,114,"http://10.250.0.200/installer/sonic/generic/public/sonic-generic.bin"
 
+  dhcp-option=tag:S6000,114,"http://10.250.0.200/installer/sonic/broadcom/public/sonic-broadcom.bin"
+  ```
+
+  Sample configuration : ```dnsmasq.d/lab```
+  ```
+  # S6000
+  dhcp-host=90:b1:1c:f4:9d:40,10.255.3.,str-s6000-on-2,24h,set:10.3.146.0,set:s6000,set:labngs
+   
+  ```
 - HTTP Server
   SONiC ONIE boot is using a HTTP server to store all available images for installation.
 
