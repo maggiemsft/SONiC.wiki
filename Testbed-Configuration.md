@@ -94,7 +94,7 @@ _For easy of manually maintain the SONiC testbed physical connections, you may u
 ## Prepare lab basic service servers
 These are basic network lab service servers that for SONiC testbed environment to work properly. 
 
-- NTP Server 
+- **NTP Server** 
 
   you have to have a lab NTP server for testing NTP protocol for SONiC NTP time sync. 
   if you don't have a lab NTP server, you may consider using some public NTP servers for time sync.
@@ -103,37 +103,78 @@ These are basic network lab service servers that for SONiC testbed environment t
   1.pool.ntp.org
   2.pool.ntp.org
   ```
-- DHCP Server 
-  In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
+- **DHCP Server** 
 
+  In our lab, we are using ```dnsmasq``` as our lab DHCP server and configure it for each SONiC DUT ONIE boot install option. 
+  [dnsmasq configuration example](https://github.com/liquidm/dnsmasq/blob/master/dnsmasq.conf.example)
+
+  Following is our lab sample:
+ 
   There are 2 major parts to make your DHCP server work for SONiC testbed:
-  - dnsmasq.conf  : to configure your onie boot location 
-  - dnsmasq.d/lab : to save your lab DHCP address assignment and boot tag options
+  - dnsmasq.conf  : to configure your onie different tag download URL location 
+  - dnsmasq.d/lab : to configure your lab DHCP address assignment and boot set/tag options
 
   Sample configuration: ```dnsmasq.conf```
   ```
   #
   # Lab
   #
-  dhcp-option=tag:msn2700,114,"http://10.250.0.200/installer/sonic/generic/public/sonic-generic.bin"
-
-  dhcp-option=tag:S6000,114,"http://10.250.0.200/installer/sonic/broadcom/public/sonic-broadcom.bin"
+  dhcp-option=tag:msn2700,114,"http://10.250.0.201/installer/sonic/generic/public/sonic-generic.bin"
+  dhcp-option=tag:S6000,114,"http://10.250.0.201/installer/sonic/broadcom/public/sonic-broadcom.bin"
+  dhcp-option=tag:labngs,225,"http://10.250.0.201/installer/sonic/minigraph/{{hostname}}.xml"
+  dhcp-option=tag:labngs,226,"http://10.250.0.201/installer/sonic/acl.json"
   ```
 
   Sample configuration : ```dnsmasq.d/lab```
   ```
+  dhcp-range=set:10.250.3.0,10.250.3.100,10.250.3.196,24h
   # S6000
-  dhcp-host=90:b1:1c:f4:9d:40,10.255.3.,str-s6000-on-2,24h,set:10.3.146.0,set:s6000,set:labngs
-   
+  dhcp-host=90:b1:1c:f4:9d:47,10.250.3.150,sonic_dut_1,24h,set:10.250.3.0,set:s6000,set:labngs
   ```
-- HTTP Server
-  SONiC ONIE boot is using a HTTP server to store all available images for installation.
 
-  So, to correctly setup and configure a HTTP server is the first step to load SONiC image. 
+  DHCP server will based on DHCP request switch MAC address assign pre-defined IP address to SONiC DUT. Then based on the ```set``` it belongs to, it will follow ONIE image download link or initial configuration(minigraph.xml) download link.
+  
+  More onie-installer related configuration, please read more [ONIE](https://opencomputeproject.github.io/onie/user-guide/index.html#user-guide)
 
-  More onie-installer related configuration, please follow [ONIE](https://opencomputeproject.github.io/onie/user-guide/index.html#user-guide)
+  > If SONiC DUTs management network is on the same network segment with your lab DHCP server, you are just fine. However, if your SONiC DUT management network is on a different subnet from your lab DHCP server, you need to add your DHCP server to IP helper forward option in your testbed management network.  
+
+  Sample configuration
+  ```
+   "VLAN": {
+        "Vlansonic": {
+            "dhcp_servers": [
+                "10.250.0.200"
+            ], 
+            "vlanid": "2500"
+        }
+   }, 
+  ``` 
+
+- **HTTP Server**
+  
+  SONiC ONIE boot use HTTP URL installing SONiC image, We store all available images for installation in HTTP server.
+  So, correctly setup and configure a HTTP server is the first step to load SONiC image through network. 
+
+  We are using Ubuntu default apache2 host our http service, here is more detailed [configuration guide](https://help.ubuntu.com/lts/serverguide/httpd.html)
+  
+  Sample configuration from our server in ```site-enabled/default.conf```: 
+  ```
+ ServerAdmin webmaster@localhost
+ DocumentRoot /data/www
+ <Directory />
+                Options FollowSymLinks
+                AllowOverride None
+    </Directory>
+    <Directory /data/www/>
+                Options Indexes FollowSymLinks MultiViews
+                AllowOverride None
+                Require all granted
+    </Directory>
+  ``` 
  
-- Syslog Server (optional)
+- **Syslog Server** (optional)
+
+  We are using ```rsyslog``` configured and serve as our lab syslog server. 
 
   SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
 
@@ -141,7 +182,7 @@ These are basic network lab service servers that for SONiC testbed environment t
 
 Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
 Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
-Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroied, you may checkout to your test server and mount the checked out repo into your docker. 
+Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroyed, you may checkout to your test server and mount the checked out repo into your docker. 
 
 All testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/group_vars/all/secrets.json
 
