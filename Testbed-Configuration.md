@@ -104,7 +104,7 @@ _dut_1,Ethernet0,fanout_leaf_1,Ethernet0,40000_
 _dut_1,Ethernet4,fanout_leaf_1,Ethernet4,40000_
 
 ## Prepare lab basic service servers
-These are basic network lab service servers that for SONiC testbed environment to work properly. 
+These are basic network lab service servers that for SONiC testbed environment to work properly. You may user one server to serve all services, or using different server to serve different servers. 
 
 - **NTP Server** 
 
@@ -220,6 +220,7 @@ All testbed related inventory information will be put under an inventory folder:
   [servers:children]
      server_1
      server_2
+     ptfs
 
   [server_1:children]
      vm_host_1
@@ -239,10 +240,10 @@ All testbed related inventory information will be put under an inventory folder:
     mgmt_gw: 10.3.255.1
     vm_mgmt_gw: 172.16.128.1
     external_iface: p4p1
-  
-  [docker_registry]
-   acs-devrepo.corp.microsoft.com
-   acs-repo.corp.microsoft.com
+
+  [ptfs]
+    start_addr: 10.250.3.200
+    total_available: 50
   ```
    >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
    > Here: 
@@ -330,14 +331,19 @@ All testbed related inventory information will be put under an inventory folder:
 
   **IMPORTANT: For now, the DHCP servers here are faked DHCP servers in your testbed, please don't put your real DHCP servers. We are going to revise test case to use test data, then we will put read DCHP servers here**
   ```
-  ntp_server:
-  syslog_servers:
-  dns_servers:
-  snmp_location:
-  forced_mgmt_routes:
-  tacacs_servers:
-  dhcp_servers: ['192.0.0.1', …...] 
-  ...
+  [services]
+    ntp_server:
+    syslog_servers:
+    dns_servers:
+    snmp_location:
+    forced_mgmt_routes:
+    tacacs_servers:
+    dhcp_servers: ['192.0.0.1', …...] 
+
+  [docker_registry]
+    acs-devrepo.corp.microsoft.com
+    acs-repo.corp.microsoft.com
+    ...
   ```
   
 ## secret management
