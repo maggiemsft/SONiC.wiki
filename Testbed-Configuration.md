@@ -89,7 +89,19 @@ physical_connections:
          peer_port: Eth64/1
          peer_phy_speed: 100
 ```
-_For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to_
+_In case your testbed is very large, this file will becomes huge, yaml does not provide a straight forward include yaml. I think to have multiple files is much easier to maintain._ 
+
+_physical_connection.yaml _
+
+_includes: [ DUT1.yml, DUT2.yml]_
+
+_Or For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to output this .json file?_
+
+_physical_connection.csv _
+
+_dut_1,Ethernet0,fanout_leaf_1,Ethernet0,40000_
+
+_dut_1,Ethernet4,fanout_leaf_1,Ethernet4,40000_
 
 ## Prepare lab basic service servers
 These are basic network lab service servers that for SONiC testbed environment to work properly. 
@@ -244,9 +256,6 @@ All testbed related inventory information will be put under an inventory folder:
     vms_1
     vms_2
 
-   [eos: vars]
-     vars=ansible/vars/creds
-
    [vms_1]
     VM0100 ansible_host=172.16.200.32
     VM0101 ansible_host=172.16.200.33
@@ -262,27 +271,27 @@ All testbed related inventory information will be put under an inventory folder:
     - Update VM credentials in [```ansible/group_vars/eos/creds.yml```](../group_vars/eos/creds.yml).
 
 - **fanout switches**
-  ```
-  [fanout:children]
+
+  <s>[fanout:children]
     fanout_eos
     fanout_sonic
-   
   [fanout_eos:children]
     Arista64_40  hwsku:
     Airsta32_100  hwsku:
     Arista64_100  hwsku: 
-
   [fanout_sonic]
     str-7060cx-09 ansible_host=10.3.255.30 hwsku=
     str-7260cx3-01 ansible_host= hwsku=
-
   [Arista64_40] 
     str-7260-01       ansible_host=10.3.255.76
     str-7260-02       ansible_host=10.3.255.105
-
   [fanout: vars]
-     vars=ansible/group_vars/secrets.json
-   
+     vars=ansible/group_vars/secrets.json</s>
+
+  ```
+  [fanout]
+    str-7060cx-09 ansible_host=10.3.255.30 hwsku=
+    str-7260cx3-01 ansible_host=10.3.255.31 hwsku=
   ```
 
 - **SONiC Device Under Test**
@@ -293,7 +302,6 @@ All testbed related inventory information will be put under an inventory folder:
   [sonic_devices:children]
     sonic_dell
     sonic_arista
-    sonic_nexus
     sonic_celestica
     sonic_eval
   
@@ -315,7 +323,7 @@ All testbed related inventory information will be put under an inventory folder:
 
   If later we skip minigraph.xml and use config_db.json only, then these  need to be in ```config_db.json```
 
-  **IMPORTANT: Here DHCP servers are faked DHCP servers in your testbed, please don't put your real DHCP servers here**
+  **IMPORTANT: For now, the DHCP servers here are faked DHCP servers in your testbed, please don't put your real DHCP servers. We are going to revise test case to use test data, then we will put read DCHP servers here**
   ```
   ntp_server:
   syslog_servers:
@@ -328,8 +336,40 @@ All testbed related inventory information will be put under an inventory folder:
   ```
   
 ## secret management
-    put all secrets in one file under ansible/group_vars/all/secrets  
 
+  Put all secrets for SONiC testbed in one file under ansible/group_vars/all/secrets.
+
+  We are using Ansible as the main deployment and testing tool, each Ansible role may have its own secret, which usually define under role's secret file. For first time Ansible user with so many types of testbed roles and groups, it's very confusing and hard to find the correct location of each secret definition. This centralized management, is much easier finding and managing all secrets in one place, and each role will get its secrets from this file "secret_group_vars" or other specified section.  
+   
+  ```Secrets``` file is a json format file for all secrets testbed going to use. 
+  ```
+  {
+    "switch_login": {
+        "Arista": {
+            "user": "admin",
+            "passwd": ["password", "123456"],
+            "enable": ['', null]
+        },
+        "Force10": {
+            "user": "admin",
+            "passwd": ["password"],
+            "enable": ["password"] 
+        }
+    },
+    "secret_group_vars": {
+        "eos": {
+            "ansible_user": "root"
+            "ansible_password": "123456"
+         },
+        "fanout: {
+            "ansible_ssh_user": "admin"
+            "ansible_ssh_password": "password"
+         },
+        ......
+    }
+  }
+  ```
+    
 ## Bring up all VMs for individual server
 ```
 ./testbed-cli.sh start-vms server_1 password.txt
@@ -346,26 +386,28 @@ All testbed related inventory information will be put under an inventory folder:
     sonic_dut_1
     sonic_dut_2
 
-  [vlans:children]
-    Vlan32
-    Vlan64
-    Vlan128
+  [vlans]
+    Vlan32: [100,132,164,...,1956]   --- starting vlanid(59) 
+    Vlan64: [2000, ... , 2896]  --- (14)
+    Vlan128: [2960, ....,3856]  --- (8)
 
-  [vlan32] (total 59)
-    100: str-s6000-01 
-    132: str-s6000-02
-    164: str-s6000-03
-    …
-  [vlan64] (total 15)
-   2000: str-s6100-01 
-   2064: str-S6100-02
-   2128: Str-n92304-03
-   ...
-[vlan128] (total 10)
-   3000: str-7260csx-1
-   3128: str-7260cx3-2
-   ```
-  Based on sonic_dut_in_topology and vlan assignment, create actual connections file: 
+  [vms_topo]
+    vms_topo_4: [VM0100,VM0104,VM108]  --- starting VM
+    vms_topo_8: [VM0116,VM0124]
+    vms_topo_24: [VM0132,VM0156]
+    vms_topo_32: [VM0200,VM0232]
+  ```
+
+  #### Virtual topology connection file  ```testbed.yaml```
+  ```
+  topology_1:
+    name: meaningful_name_for_user
+    internal_name: used in create backplane bridge name, <= 8 character
+    dut: sonic_dut_1
+    port_count: 1|2|3  --- here 1: <=32 ports; 2: <=64 ports; 3: <=128 ports
+    VM_count: 1|2|3    --- here 1: 4VMs; 2: 8VMs; 3: 24VMs; 4: 32VMs
+  ```
+  Based on sonic_dut_in_topology, vlan and VMs assignment, plus testbed.yaml, we could be able to create actual connections file: 
   ```
   ansible/files/testbed_connection.yml
   ```
@@ -413,12 +455,12 @@ All testbed related inventory information will be put under an inventory folder:
  ```
 ## Deploy fanout switch and Vlan 
 
-1. initial deploy all fanout switches 
+1. initial deploy all fanout switches based on the connection and file and testbed.
 2. when adding new dut or change connections, on demand deploy fanout switches need change 
 
 
 ## Define testbed VM and topology connection
-1. all information currently are in testbed.csv , need saved in server side to share
+1. all information currently are in testbed.csv, need saved in server side to share
 2. have a remote server to save current deployed topology and can display current connected topology
  
 ## Deploy topology
@@ -450,7 +492,7 @@ testbed:
      topology_deployed: True | false
      vms_connected: True | False
 ```    
-
+- use redis database?? 
 - Update ```testbed.csv``` with your data. At least update PTF mgmt interface settings
 - To deploy PTF topology run: ```./testbed-cli.sh add-topo ptf1-m ~/.password```
 - To remove PTF topology run: ```./testbed-cli.sh remove-topo ptf1-m ~/.password```
