@@ -3,6 +3,6 @@
 - [[ Virtual Network Topology ]]
 - [[ Testbed Configuration ]]
 - [[ Testbed deployment ]]
-- [[ Testbed status ]]
+- [[ Testbed actions and status ]]
 - [[ Running Test]]
 - [[ FAQ ]]
