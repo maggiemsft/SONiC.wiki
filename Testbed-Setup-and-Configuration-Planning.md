@@ -6,6 +6,12 @@ This document describes the steps to setup the testbed
 
 ![](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/sonic-tb.jpg)
 
+## What would you need
+- Test server
+- fanout switches
+- SONiC DUT
+- Fiber Cables
+- Test lab information
 
 ## Prepare testbed server
 
@@ -35,7 +41,7 @@ iface br1 inet static
     # dns-* options are implemented by the resolvconf package, if installed
 ```
 
-## Prepare Testbed Physical connections 
+## Connect Testbed Physical Connections 
 
 Connect all SONiC DUTs, test servers and fanout switches together following above sample SONiC testbed figure.
 
@@ -52,7 +58,11 @@ Connect all SONiC DUTs, test servers and fanout switches together following abov
    * Connect SONiC DUT interfaces to leaf fanout switch
    * write down each connections in above mentioned ansible/testbed_inv/physical_connection.yaml file
 
-All physical connections are recorded in a YAML format file under ansible/testbed_inv/physical_connection.yaml, this file is the central place of recording all physical connections within whole testbed. 
+
+## Prepare Testbed Physical Connections file
+
+All physical connections are recorded in a YAML format file under ```ansible/testbed_inv/physical_connection.yaml```. This file is the central place of recording all physical connections within whole testbed. 
+
 This Key for this YAML file are SONiC DUT and Root Fanout. 
 ```
 physical_connections:
@@ -89,22 +99,22 @@ physical_connections:
          peer_port: Eth64/1
          peer_phy_speed: 100
 ```
+### another thought?
 _In case your testbed is very large, this file will becomes huge, yaml does not provide a straight forward include yaml. I think to have multiple files is much easier to maintain._ 
-
-_physical_connection.yaml _
-
-_includes: [ DUT1.yml, DUT2.yml]_
-
+```
+   physical_connection.yaml_
+   includes: [ DUT1.yml, DUT2.yml]
+```
 _Or For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to output this .json file?_
+```
+  physical_connection.csv_
+    dut_1,Ethernet0,fanout_leaf_1,Ethernet0,40000
+    dut_1,Ethernet4,fanout_leaf_1,Ethernet4,40000
+```
+>> using SONiC OS fanout, need to have a SONiC fanout hardware SKU to do port break out randomly? based on how to break out, create port_config.ini & Broadcom.sai.profile???
 
-_physical_connection.csv _
-
-_dut_1,Ethernet0,fanout_leaf_1,Ethernet0,40000_
-
-_dut_1,Ethernet4,fanout_leaf_1,Ethernet4,40000_
-
-## Prepare lab basic service servers
-These are basic network lab service servers that for SONiC testbed environment to work properly. You may user one server to serve all services, or using different server to serve different servers. 
+## Prepare Lab Basic Service Servers
+These are a few basic network lab services are required for SONiC testbed to work properly. You may user one server to serve all services, or using different servers to serve different services. 
 
 - **NTP Server** 
 
@@ -190,28 +200,25 @@ These are basic network lab service servers that for SONiC testbed environment t
 
   SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
 
-## Prepare testbed configurations
+## Prepare For Testbed Configuration
 
-Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
-Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
-Or to avoid lose your sonic-mgmt repo patch for your own environment when docker is destroyed, you may checkout to your test server and mount the checked out repo into your docker. 
+All testbed related inventory information will be put under Ansible inventory folder: ```ansible/tetbed_inv/```, all secret are stored in ```ansible/group_vars/all/secrets.json```
 
-All testbed related inventory information will be put under an inventory folder: ansible/tetbed_inv/, all secret are stored in ansible/group_vars/all/secrets.json
+You need to first prepare all these inventory files and related testbed information file before you can deploy testbed and run tests.
+ 
+following inventory items are in inventory folder:
 
-  following inventory items are in inventory folder
-    * Static information inventory 
-        * servers
-        * vms
-        * sonic duts
-        * fanout swtiches
-        * physical_connections
-        * testbed (create a testbed role?, under inventory is more centralized)
-          your testbed topology description file where they are currently in vars
-          when run testbed related tasks, load these files first
-    *Dynamic inventory
-        * testbed actual interface mapping after port breakout
-        * testbed topology connections
-        * ptf docker inventory after topology connections
+  * Static information inventory 
+    * servers
+    * vms
+    * SONiC duts
+    * fanout swtiches
+    * physical_connections
+    * testbed topology(create a testbed role?, under inventory is more centralized) your testbed topology description file where they are currently in ```ansible/vars/topo_*.yml``` when run testbed related tasks, load these files first
+  *Dynamic inventory
+    * testbed actual interface mapping after port breakout
+    * testbed topology connections
+    * ptf docker inventory after topology connections
     
 - **Servers**
 
@@ -317,6 +324,8 @@ All testbed related inventory information will be put under an inventory folder:
   [sonic_arista]
     sonic_arista_sku1 ansible_host=10.3.253.21 hwsku=arista-7060sku-1 
     sonic_arista_sku2 ansible_host=10.3.253.21 hwsku=arista-7060sku-2 base_deivce=sonic_arista_sku1
+    The base_device here is the sonic_dut name in physical connection file. We have only one DUT name in connection files. But sonic_dut can change name due to port break out, so ... ? 
+   
 
   [sonic_arista_sku1:vars]
     port_ini: ansible/vars/sonic/???
