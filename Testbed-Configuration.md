@@ -245,6 +245,11 @@ All testbed related inventory information will be put under an inventory folder:
    acs-repo.corp.microsoft.com
   ```
    >  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
+   > Here: 
+     - ```external_iface```: server trunk port name (connected to the fanout switch)
+     - ```mgmt_gw```: ip of gateway for VM mgmt interfaces
+     - ```mgmt_prefixlen```: prefixlen for management interfaces
+
 
 - **VMs**
 
