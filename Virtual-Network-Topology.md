@@ -78,13 +78,20 @@ Following figure is the first 32 ports t0 topology.
 
 Depends on DUT actual port numbers and how uplink and downlink are connected, there are a few different T0 topologies being derivative from this topology but keep the same concept, such as t0-116; t0-64; t0-52 etc.
 
+#### How VMs connects to DUT
 
-![T0 Testbed](https://github.com/maggiemsft/sonic-mgmt/blob/master/ansible/doc/img/testbed-t0.png)
+![](https://github.com/maggiemsft/sonic-mgmt/blob/master/ansible/doc/img/testbed-t0.png)
 
 
+#### T0 topology 
+
+![T0 Testbed](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/t0.jpg)
+
+
+ 
 ***
 
-### **T1**
+### **T1/T1-lag**
 
 T1 topology is another type of injected connection VM+PTF topology. It's simulate a switch in a datacenter T1 layer to connect ToR switch(T0) and to T2 fabric. 
 
@@ -99,14 +106,26 @@ Following figures are first 32 ports t１ and t1-lag topology.
 
 Depends on DUT actual port numbers and how uplink and downlink are connected, there are a few different T1 topology being derivative from original T1 and T1-lag topology but keep the same concept, such as t1-64-lag; t1-64
 
-#### **T1 Testbed**
+#### **T1**
+
+#### How VMs connect to DUT
 
 ![T1 Testbed](https://github.com/maggiemsft/sonic-mgmt/blob/master/ansible/doc/img/testbed-t1.png)
 
+#### T1 topology
 
-#### **T1-lag Testbed**
+![T1 Testbed](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/t1.jpg)
+
+
+#### **T1-lag **
+#### How VMs connect to DUT
 
 ![T1-lag Testbed](https://github.com/maggiemsft/sonic-mgmt/blob/master/ansible/doc/img/testbed-t1-lag.png)
+
+#### T1-lag topology
+
+![T1-lag Testbed](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/t1-lag.jpg)
+
 
 
  
