@@ -69,8 +69,9 @@ Once you are in the docker, you need to modify the testbed configuration files t
   - Update VM IP addresses [```ansible/tetbed_inv/```](../vms) inventory file. These IP addresses should be in the management subnet defined above.
  
 - ```PTF``` docker
-  - Update docker registry information in [```vars/docker_registry.yml```](../vars/docker_registry.yml).
-
+  <s>- Update docker registry information in [```vars/docker_registry.yml```](../vars/docker_registry.yml).</s>
+  - Update docker registry information in [```asible/testbed_inv/docker_registry.yml```](../vars/docker_registry.yml)(../vars/docker_registry.yml)
+ 
 ## Setup VMs in the server
 
 ```
@@ -80,8 +81,14 @@ Once you are in the docker, you need to modify the testbed configuration files t
 
 Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
-## Deploy fanout switch Vlan 
- 
+## Define how Virtual topology connects to DUT 
+
+## Deploy fanout switch Vlan
+  - based on how you want your topology connects to DUT, deploy fanout switches
+  - if no topology is defined for a DUT and Virtual topology, then we use default vlan17 to shift from vlan1
+  >> My question: how to apply vlan-id and vlan member change on different port? config load? will it interrupt other testbed on the same switch?
+  >> Like root fanout, anytime you try to connect a topology, you need to remove all vlans and re-add vlan ranges to new port. 
+
 ## Deploy topology
 
 
