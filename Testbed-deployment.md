@@ -1,34 +1,34 @@
-## Configure testbed server
+## Testbed server
 
 Previous step, you already have Ubuntu server and network configured correctly.
 
 Now: 
 
-- Add Docker's official GPG key
+#### Add Docker's official GPG key
 ```
    $ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
 ```
 
-## Setup docker registry for *PTF* docker
+#### Setup docker registry for *PTF* docker
 
 PTF docker is used to send and receive packets to test data plane. 
 
-- Build PTF docker
+#### Build PTF docker
 ```
 git clone --recursive https://github.com/Azure/sonic-buildimage.git
 make configure PLATFORM=generic
 make target/docker-ptf.gz
 ```
 
-- Setup [docker registry](https://docs.docker.com/registry/) and upload *docker-ptf* to the docker registry.
+#### Setup [docker registry](https://docs.docker.com/registry/) and upload *docker-ptf* to the docker registry.
 
-## Build and run *sonic-mgmt* docker
+#### Build and run *sonic-mgmt* docker
 
 ansible playbook in *sonic-mgmt* repo requires to setup ansible and various dependencies.
 We have built a *sonic-mgmt* docker that installs all dependencies, and you can build 
 the docker and run ansible playbook inside the docker.
 
-- Build *sonic-mgmt* docker
+#### Build *sonic-mgmt* docker
 ```
 git clone --recursive https://github.com/Azure/sonic-buildimage.git
 make configure PLATFORM=generic
@@ -37,7 +37,7 @@ make target/docker-sonic-mgmt.gz
 
 Pre-built *sonic-mgmt* can also be downloaded from [here](https://sonic-jenkins.westus2.cloudapp.azure.com/job/bldenv/job/docker-sonic-mgmt/lastSuccessfulBuild/artifact/target/docker-sonic-mgmt.gz).
 
-- Run *sonic-mgmt* docker
+#### Run *sonic-mgmt* docker
 ```
 docker load -i target/docker-sonic-mgmt.gz
 docker run -it docker-sonic-mgmt bash
