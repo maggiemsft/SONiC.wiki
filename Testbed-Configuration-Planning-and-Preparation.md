@@ -280,8 +280,7 @@ following inventory items are in inventory folder:
     - Copy below image files to ```~/veos-vm/images``` on your testbed server.
        - ```Aboot-veos-serial-8.0.0.iso```
        - ```vEOS-lab-4.15.9M.vmdk```
-    - Update VM IP addresses [```ansible/veos```](../voes) inventory file. These IP addresses should be in the management subnet defined above.
-    - Update VM credentials in [```ansible/group_vars/eos/creds.yml```](../group_vars/eos/creds.yml).
+    - Update VM IP addresses [```ansible/testbed_inv/vms```](../testbed_inv/vms) inventory file. These IP addresses should be in the management subnet defined above.
 
 - **fanout switches**
 
@@ -300,7 +299,8 @@ following inventory items are in inventory folder:
     str-7260-02       ansible_host=10.3.255.105
   [fanout: vars]
      vars=ansible/group_vars/secrets.json</s>
-
+  
+  Update fanout inventor file [```ansible/testbed_inv/fanouts```](../testbed_inv/fanouts) inventory file
   ```
   [fanout]
     str-7060cx-09 ansible_host=10.3.255.30 hwsku=
