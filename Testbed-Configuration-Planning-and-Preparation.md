@@ -1,8 +1,6 @@
-Testbed Setup
+Testbed Configuration Preparation
 
-This document describes the steps to setup the testbed 
-
-
+This figure gives a brief illustration of what SONiC testbed looks like  
 
 ![](https://github.com/maggiemsft/SONiC/blob/gh-pages/images/sonic-tb.jpg)
 
@@ -61,7 +59,7 @@ Connect all SONiC DUTs, test servers and fanout switches together following abov
 
 ## Prepare Testbed Physical Connections file
 
-All physical connections are recorded in a YAML format file under ```ansible/testbed_inv/physical_connection.yaml```. This file is the central place of recording all physical connections within whole testbed. 
+All physical connections are recorded in a YAML format file under ```ansible/testbed_inv/physical_connection.yaml```. This file is the central place of recording all physical connections within whole testbed. After you connect your DUTs to fanout switch and test server to fanout switches, put all connections to this connection file.
 
 This Key for this YAML file are SONiC DUT and Root Fanout. 
 ```
@@ -99,6 +97,7 @@ physical_connections:
          peer_port: Eth64/1
          peer_phy_speed: 100
 ```
+
 ### another thought?
 _In case your testbed is very large, this file will becomes huge, yaml does not provide a straight forward include yaml. I think to have multiple files is much easier to maintain._ 
 ```
@@ -200,8 +199,9 @@ These are a few basic network lab services are required for SONiC testbed to wor
 
   SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
 
-## Prepare For Testbed Configuration
+## Prepare For Testbed Inventory
 
+SONiC use Ansible to manage/deploy testbed and run test cases.
 All testbed related inventory information will be put under Ansible inventory folder: ```ansible/tetbed_inv/```, all secret are stored in ```ansible/group_vars/all/secrets.json```
 
 You need to first prepare all these inventory files and related testbed information file before you can deploy testbed and run tests.
@@ -390,131 +390,109 @@ following inventory items are in inventory folder:
   }
   ```
     
-## Bring up all VMs for individual server
-```
-./testbed-cli.sh start-vms server_1 password.txt
-```
-  - please note: Here "password.txt" is the ansible vault password file name/path. Ansible allows user use ansible vault to encrypt password files. By default, this shell script require a password file. If you are not using ansible vault, just create an empty file and pass the filename to the command line. The file name and location is created and maintained by user. 
 
-  Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
-
-## Define Testbed actual connections with correct HwSku (dynamic and can change)
-   Following [sonic_dut_in_topology] and [vlans] define SONiC DUTs that going to deploy with testbed topologies.
   
-  ```
+## Define Testbed compoments
+When we build Virtual testbed, there is a default assumption that Vlan-ids and VMs to connected to one SONiC DUT are contiguous.
+So, each DUT uses how many Vlan-ids and each topology use how many VMs are based on DUT interface numbers and topology definitions.
+Based on these, we group vlans and VMs in blocks to allow DUT easy to allocate then for building virutal topology. 
+
+This file defines:
+  - sonic DUTs that are connecting to fanout switches and avaialbe to build topology_1
+  - Vlans is a set of Vlan-ids that available to use within testbed, vlan32 means each block use 32 vlan-ids. 
+  - Vms_topo is the VM sets that available to build virtual topology, here VMs are grouped by topology types.  
+  - topologies defines how many toplogy available
+ ```
   [sonic_dut_in_topology]
     sonic_dut_1
     sonic_dut_2
 
   [vlans]
-    Vlan32: [100,132,164,...,1956]   --- starting vlanid(59) 
-    Vlan64: [2000, ... , 2896]  --- (14)
-    Vlan128: [2960, ....,3856]  --- (8)
+    Vlan32: [100,132,164,...,1956]   --- starting vlanid(total 59) 
+    Vlan64: [2000, ... , 2896]  --- (total 14)
+    Vlan128: [2960, ....,3856]  --- (total 8)
 
   [vms_topo]
     vms_topo_4: [VM0100,VM0104,VM108]  --- starting VM
     vms_topo_8: [VM0116,VM0124]
     vms_topo_24: [VM0132,VM0156]
     vms_topo_32: [VM0200,VM0232]
-  ```
+	
+  topologies: t0, t1, t1-lag, t0-64, ......
+  ```  
+## Create/generate testbed actual connections files 
 
-  #### Virtual topology connection file  ```testbed.yaml```
-  ```
-  topology_1:
-    name: meaningful_name_for_user
-    internal_name: used in create backplane bridge name, <= 8 character
-    dut: sonic_dut_1
-    port_count: 1|2|3  --- here 1: <=32 ports; 2: <=64 ports; 3: <=128 ports
-    VM_count: 1|2|3    --- here 1: 4VMs; 2: 8VMs; 3: 24VMs; 4: 32VMs
-  ```
-  Based on sonic_dut_in_topology, vlan and VMs assignment, plus testbed.yaml, we could be able to create actual connections file: 
+  Based on sonic_dut_in_topology, vlan assignment, we could be able to create actual connections file: 
   ```
   ansible/files/testbed_connection.yml
   ```
-
-  question need answer: count interface_name on fanout side?
-  How to trigger? anything change in this file, trigger Jenkins task?
+  >> question need consider: how to count interface_name on fanout side(hardwaresku for fanout is random depends on connection DUT port break out)?
+  >> How to dynamically deploy fanout switch? when connect testbed, need run time move and add vlan on interfaces, need "config load -j" ? traffic interrupt?  
+  >> How to trigger? need automatically trigger? 
   phase-1: manually run update file like create_graph before? 
   Check in testbed_connection.yaml to server. 
 
   ```
-  Leaf_fanout:
-   sonic_dut_1:
-    eth1: 
-      peer_device: sonic_dut_1
-      peer_port: eth23
-      port_phy_speed: 
-      vlan_mode:
-      vlan_id: 
-   eth2:
-      ... 
-   eth64: 
-      peer_device: root_fanout
-      peer_port: eth7
-      port_phy_speed: 
-      vlan_mode:
-      vlan_id: 
+  fanout:
+	  leaffanout:
+		leaf_fanout_1:
+		  Ethernet0: 
+			  peer_device: sonic_dut_1
+			  peer_port: Etherent0
+			  port_phy_speed: 
+			  vlan_mode:
+			  vlan_id: 
+		  Ethernet4:
+			  ... 
+		  Ethernet124: 
+			  peer_device: root_fanout
+			  peer_port: eth7
+			  port_phy_speed: 
+			  vlan_mode:
+			  vlan_id: 
 
+		leaf_fanout_2:
+		  Ethernet0: ...
 
-  leaf_fanout_2:
-    eth1: ...
+	  rootfanout:
+	    root_fanout:
+			Ethernet0:
+			  peer_device: server_1
+			  peer_port: p4p1
+			  port_phy_spped: 40
+			  vlan_mode: trunk
+			  vlan_id: 
+			Etherenet4:
+			  peer_device: fanout_leaf_1
+			  peer_port: Eth64/1
+			  peer_phy_speed: 100
+			  vlan_mode: trunk
+			  vlan_id: 100-132,247-256
+  ```
+  
+## Define Testbed topology
+```ansible/testbed_inv/testbed_topology.yml```
 
-  rootfanout:
-    eth1:
-      peer_device: server_1
-      peer_port: p4p1
-      port_phy_spped: 40
-      vlan_mode: trunk
-      vlan_id: 
-    eth2:
-      peer_device: fanout_leaf_1
-      peer_port: Eth64/1
-      peer_phy_speed: 100
-      vlan_mode: trunk
-      vlan_id: 100-132,247-256
- ```
-## Deploy fanout switch and Vlan 
-
-1. initial deploy all fanout switches based on the connection and file and testbed.
-2. when adding new dut or change connections, on demand deploy fanout switches need change 
-
-
-## Define testbed VM and topology connection
-1. all information currently are in testbed.csv, need saved in server side to share
-2. have a remote server to save current deployed topology and can display current connected topology
- 
-## Deploy topology
-1. can query what's current deployed topology
-2. can query if vms of specific topology are connected
-3. can add or remove topology 
-4. can connect or disconnect vm
-5. can destroy individual vm and recreate it( if there is topology being deployed and vm is connected status, reconnect vm) 
-
-to achieve this:
-
-server file or database table:
-```
-testbed:
+This file defines how DUT connect to virtual topology.
+  ```
   topology_1:
-     dut: sonic_dut_1
-     ptf_docker: 10.3.255.12/24
-     topology_type: t0
-     vm_base: vm0100
-     vms: [vm0100, vm0101, vm0102, vm0103]
-     topology_deployed: True | false
-     vms_connected: True | False
-   topology_2:
-     dut: sonic_dut_2
-     ptf_docker: 10.3.255.13/24
-     topology_type: t1
-     vm_base: vm0200
-     vms: [vm0200, vm0201, vm0202, vm0203, ... vm0231]
-     topology_deployed: True | false
-     vms_connected: True | False
-```    
-- use redis database?? 
-- Update ```testbed.csv``` with your data. At least update PTF mgmt interface settings
-- To deploy PTF topology run: ```./testbed-cli.sh add-topo ptf1-m ~/.password```
-- To remove PTF topology run: ```./testbed-cli.sh remove-topo ptf1-m ~/.password```
-- To deploy T1 topology run: ```./testbed-cli.sh add-topo vms-t1 ~/.password```
-- The last step in testbed-cli is trying to re-deploy Vlan range in root fanout switch to match the VLAN range specified in that topology. It's trying to change the 'allowed' Vlan for Arista switch port. If you have other type of switch, it may or may not work. Please review it and change accordingly if required. If you comment out the last step, you may manually swap Vlan ranges in rootfanout to make the testbed topology switch to work.
+    name: meaningful_name_for_user
+    internal_name: tp_1 (unique name used in create backplane bridge name, <= 8 character)
+    dut: sonic_dut_1
+    topo: t0
+  ```
+
+## create/generate actual testbed assignment file
+
+Based on above testbed_topology, pick available vlans and vms, use script or playbook generate testbed_deployment file, saved in server
+  ```
+  topology_1:
+    name: meaningful_name_for_user
+    internal_name: tp_1 (unique name used in create backplane bridge name, <= 8 character)
+    dut: sonic_dut_1
+    topo: t0
+    starting_vlan: 2000
+    starting_vm: VM0100
+    server: server_1
+  ```
+
