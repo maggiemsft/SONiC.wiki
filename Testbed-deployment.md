@@ -1,17 +1,20 @@
 ## Testbed server
 
-Previous step, you already have Ubuntu server and network configured correctly.
+In testbed preparation and planning step, you already have Ubuntu server and network configured correctly.
 
-Now: 
+Now in test server: 
 
 #### Add Docker's official GPG key
 ```
    $ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
 ```
 
-#### Setup docker registry for *PTF* docker
+#### Setup docker registry for *PTF*  and *sonic-mgmt* dockers
 
 PTF docker is used to send and receive packets to test data plane. 
+sonic-mgmt docker is an testbed ansible running docker
+
+How to setup [docker registry](https://docs.docker.com/registry/)
 
 #### Build PTF docker
 ```
@@ -20,15 +23,14 @@ make configure PLATFORM=generic
 make target/docker-ptf.gz
 ```
 
-#### Setup [docker registry](https://docs.docker.com/registry/) and upload *docker-ptf* to the docker registry.
+Then upload *docker-ptf* to the docker registry.
 
-#### Build and run *sonic-mgmt* docker
+#### Build *sonic-mgmt* docker
 
 ansible playbook in *sonic-mgmt* repo requires to setup ansible and various dependencies.
 We have built a *sonic-mgmt* docker that installs all dependencies, and you can build 
 the docker and run ansible playbook inside the docker.
 
-#### Build *sonic-mgmt* docker
 ```
 git clone --recursive https://github.com/Azure/sonic-buildimage.git
 make configure PLATFORM=generic
@@ -46,49 +48,57 @@ cd ~/sonic-mgmt
 
 **From now on, all steps are running inside the *sonic-mgmt* docker.**
 
-Latest *sonic-mgmt* repo is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
-Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
+*** 
 
-- Update all inventory files for VMs, SONiC DUTs, fanout switches in ansible inventory folder per your lab setup
-   - servers
-   - VMs
-   - fanout switches
+Latest [*sonic-mgmt* repo](http://github.com/azure/sonic-mgmt) is cloned into *sonic-mgmt* docker under '/var/[your-login-username]/sonic-mgmt`. 
+Once you are in the docker, you need to modify the testbed configuration files to reflect your lab setup.
+To avoid lost your sonic-mamagement repo when docker was destroied, you may also clone the ```sonic-mgmt``` repo into your test server host directory.
+then mount your host directory into *sonic-mgmt* docker.  
+
+- Based on what we have been prepared in last section for all inventory files and testbed information, within your local ```sonic-mgmt``` repo, update all inventory files for VMs, SONiC DUTs, fanout switches in ansible inventory folder per your lab setup
+	- Server
+	  - Update server inventory file in [```ansible/tetbed_inv/servers```](../testbed_inv/servers).
+	  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
+	  
+	- VM
+	  - Download vEOS image from [arista](https://www.arista.com/en/support/software-download).
+	  - Copy below image files to ```~/veos-vm/images``` on your testbed server.
+		 - ```Aboot-veos-serial-8.0.0.iso```
+		 - ```vEOS-lab-4.15.9M.vmdk```
+	  - Update VM IP addresses [```ansible/tetbed_inv/vms```](../testbed_inv/vms) inventory file. These IP addresses should be in the management subnet defined above.
+
+   - Fanout switches
+
+      Update fanout [```ansible/testbed_inv/fanouts```](../testbed_inv/fanouts) inventory file
+	  
    - SONiC DUTs
+
+     Update SONiC DUT [```ansible/testbed_inv/sonics```](../testbed_inv/sonics) inventory file
 
 - Update Secret file secrets.yml[```ansible/group_vars/all/secrets.yml```] to have all your testbed related credentials.
 
-- Server
-  - Update server inventory file in [```ansible/tetbed_inv/```](../testbed_inv/servers).
-  - Check that ansible could reach this device by command ```ansible -m ping -i veos vm_host_1```.
 
-- VM
-  - Download vEOS image from [arista](https://www.arista.com/en/support/software-download).
-  - Copy below image files to ```~/veos-vm/images``` on your testbed server.
-     - ```Aboot-veos-serial-8.0.0.iso```
-     - ```vEOS-lab-4.15.9M.vmdk```
-  - Update VM IP addresses [```ansible/tetbed_inv/```](../vms) inventory file. These IP addresses should be in the management subnet defined above.
- 
-- ```PTF``` docker
-  <s>- Update docker registry information in [```vars/docker_registry.yml```](../vars/docker_registry.yml).</s>
-  - Update docker registry information in [```asible/testbed_inv/docker_registry.yml```](../vars/docker_registry.yml)(../vars/docker_registry.yml)
- 
-## Setup VMs in the server
-
+## Bring up all VMs for individual server
 ```
 ./testbed-cli.sh start-vms server_1 password.txt
 ```
   - please note: Here "password.txt" is the ansible vault password file name/path. Ansible allows user use ansible vault to encrypt password files. By default, this shell script require a password file. If you are not using ansible vault, just create an empty file and pass the filename to the command line. The file name and location is created and maintained by user. 
 
-Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
+  Check that all VMs are up and running: ```ansible -m ping -i veos server_1```
 
-## Define how Virtual topology connects to DUT 
 
-## Deploy fanout switch Vlan
-  - based on how you want your topology connects to DUT, deploy fanout switches
-  - if no topology is defined for a DUT and Virtual topology, then we use default vlan17 to shift from vlan1
-  >> My question: how to apply vlan-id and vlan member change on different port? config load? will it interrupt other testbed on the same switch?
-  >> Like root fanout, anytime you try to connect a topology, you need to remove all vlans and re-add vlan ranges to new port. 
+
+
+## Deploy fanout switch and Vlan 
+
+Based on sonic_dut_in_topology, vlan assignment, we could be able to create actual connections file:
+ansible/files/testbed_connection.yml
+
+1. initial deploy all fanout switches based on the connection file.
+2. when adding new dut or change connections, on demand deploy fanout switches need change 
+3. What's the diff trigger? 
 
 ## Deploy topology
-
+Based on ```ansible/testbed_inv/testbed_topology.yml``` file, we could generate testbed assignment file which described in preparation section.
+Then we should be able to connect the virtual topology to SONiC DUT.
 
