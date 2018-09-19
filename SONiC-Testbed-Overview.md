@@ -1,4 +1,8 @@
-We are trying to build SONiC testbed as a standard, flexible, expandable and easy to duplicate and deploy test environment, we can build and run same tests across different location and different community member. We are using high performance servers to create virtual network routers and virtual Linux machines, then use virtual vSwitch to establish a virtual network through tap interfaces, then use fanout switches layer2 VLAN to connect the virtual network to SONiC DUT. After SONiC DUT is connected to a virtual network topology, we can perform some basic system and dataplane integration and validation tests for SONiC DUT.  
+We try to build SONiC testbed as a standard, flexible, expandable and easy to duplicate and deploy test environment,  so that we can build and run same tests across different location or different community member. 
+
+We use high performance servers to create virtual routers and virtual Linux machines, using Open vSwitch to connect different components and form a virtual network through tap interface(s), then use fanout switches layer2 VLAN to connect the virtual network topology to SONiC DUT. 
+
+After SONiC DUT is connected to a virtual network topology, we can run some test cases to test basic system and dataplane integration and validation tests for SONiC DUT.  
 
 ## SONiC testbed required hardware components:
 * High performance servers to set up VMs and dockers to deploy virtual network topologies for test SONiC OS image
