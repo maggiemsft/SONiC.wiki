@@ -199,6 +199,14 @@ These are a few basic network lab services are required for SONiC testbed to wor
 
   SONiC tests does not require syslog server. But have a syslog server that allow SONiC DUTs to send logs to server and can trace back later is more convenient for debugging.... 
 
+## Prepare Lab Network IP space
+
+Next step is you are going to prepare your lab inventory files.
+There are many pieces within your lab testbed. This instruction is IPv4 based. Before you can put inventory files together,  you need to make sure all devices in testbed are reachable by routing. You assign every device a correct IP address, have all access credentials ready for inventory files and secret file.  
+
+Depends on your lab management, you could have a regular lab management network, SONiC testbed management network and SONiC test network. You could have them in one flat lab management network or you may have different network segment in your lab. The principle is you have to have every components (VMs, ptf dockers, SONiC DUTs, Test servers, supporting servers) reachable to each other in whole testbed environment.  
+
+
 ## Prepare For Testbed Inventory
 
 SONiC use Ansible to manage/deploy testbed and run test cases.
