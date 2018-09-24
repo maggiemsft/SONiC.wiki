@@ -401,21 +401,16 @@ following inventory items are in inventory folder:
     
 
   
-## Define Testbed compoments
+## Define Testbed pre-defined Vlan and VM sets
 When we build Virtual testbed, there is a default assumption that Vlan-ids and VMs to connected to one SONiC DUT are contiguous.
 So, each DUT uses how many Vlan-ids and each topology use how many VMs are based on DUT interface numbers and topology definitions.
 Based on these, we group vlans and VMs in blocks to allow DUT easy to allocate then for building virutal topology. 
 
 This file defines:
-  - sonic DUTs that are connecting to fanout switches and avaialbe to build topology_1
   - Vlans is a set of Vlan-ids that available to use within testbed, vlan32 means each block use 32 vlan-ids. 
   - Vms_topo is the VM sets that available to build virtual topology, here VMs are grouped by topology types.  
   - topologies defines how many toplogy available
  ```
-  [sonic_dut_in_topology]
-    sonic_dut_1
-    sonic_dut_2
-
   [vlans]
     Vlan32: [100,132,164,...,1956]   --- starting vlanid(total 59) 
     Vlan64: [2000, ... , 2896]  --- (total 14)
