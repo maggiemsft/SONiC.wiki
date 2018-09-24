@@ -66,35 +66,36 @@ This Key for this YAML file are SONiC DUT and Root Fanout.
 physical_connections:
   sonic_duts:
     sonic_dut_1:
-      Ethernet0: 
+      0: 
          peer_device: leaffanout_1
-         peer_port: Ethernet0 
+         peer_port_index: 0 
          port_phy_speed: 
-      Ethernet4:
+      1:
          peer_device: leaffanout_1
-         peer_port: Ethernet4 
+         peer_port_index: 1 
          port_phy_speed: 
-      ...
-      Ethernet120:
+         ...
+      16:
          peer_device: leaffanout_2
-         peer_port: Ethernet0 
+         peer_port_index: 0 
          port_phy_speed: 
-      Ethernet124:
+         ...
+      31:
          peer_device: leaffanout_2
-         peer_port: Ethernet4 
+         peer_port: 15 
          port_phy_speed: 
 
     sonic_dut2:
-      Ethernet0:
+      0: ...
 
     rootfanout:
-      Ethernet0:
+      1:
          peer_device: server_1
-         peer_port: p4p1
+         peer_port: 1
          port_phy_spped: 40
-      Ethernet4:
+      2:
          peer_device: fanout_leaf_1
-         peer_port: Eth64/1
+         peer_port: 2
          peer_phy_speed: 100
 ```
 
