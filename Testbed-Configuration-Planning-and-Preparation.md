@@ -108,8 +108,8 @@ _In case your testbed is very large, this file will becomes huge, yaml does not 
 _Or For easy of manually maintain the SONiC testbed physical connections, you may use a .csv format files to record the connections and run a small python program to output this .json file?_
 ```
   physical_connection.csv_
-    dut_1,Ethernet0,fanout_leaf_1,Ethernet0,40000
-    dut_1,Ethernet4,fanout_leaf_1,Ethernet4,40000
+    dut_1,0,fanout_leaf_1,0,40000
+    dut_1,1,fanout_leaf_1,1,40000
 ```
 >> using SONiC OS fanout, need to have a SONiC fanout hardware SKU to do port break out randomly? based on how to break out, create port_config.ini & Broadcom.sai.profile???
 
